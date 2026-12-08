@@ -1,31 +1,50 @@
 package com.example.studenttaskprioritycalculator
 
+import android.app.DatePickerDialog
 import android.os.Bundle
-import android.graphics.Color
-import android.view.View
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.EditText
+import android.widget.LinearLayout
 import android.widget.Spinner
 import android.widget.TextView
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Locale
+import java.util.concurrent.TimeUnit
 
 class MainActivity : AppCompatActivity() {
 
     private lateinit var etTaskName: EditText
-    private lateinit var etDeadline: EditText
-    private lateinit var spinnerImportance: Spinner
-    private lateinit var etHours: EditText
+    private lateinit var spinnerTaskType: Spinner
+    private lateinit var btnStartDate: Button
+    private lateinit var btnDueDate: Button
     private lateinit var btnCalculate: Button
+    private lateinit var resultCard: LinearLayout
     private lateinit var tvResult: TextView
 
-    private val importanceOptions = arrayOf(
-        "Select importance level",
-        "Very Low - Optional activity",
-        "Low - Minor academic task",
-        "Medium - Regular homework or quiz",
-        "High - Important graded assignment",
-        "Very High - Final exam or major project"
+    private var startDate: Calendar? = null
+    private var dueDate: Calendar? = null
+
+    private val dateFormat =
+        SimpleDateFormat("dd MMM yyyy", Locale.ENGLISH)
+
+    private val taskTypes = arrayOf(
+        "Select task type",
+        "Assignment",
+        "Quiz Preparation",
+        "Revision",
+        "Project",
+        "Presentation",
+        "Tutorial / Homework"
+    )
+
+    // Initial estimated hours for each task type.
+    // These are planning assumptions, not measured durations.
+    private val estimatedHours = intArrayOf(
+        0, 4, 2, 3, 10, 5, 2
     )
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -33,35 +52,85 @@ class MainActivity : AppCompatActivity() {
         setContentView(R.layout.activity_main)
 
         etTaskName = findViewById(R.id.etTaskName)
-        etDeadline = findViewById(R.id.etDeadline)
-        spinnerImportance = findViewById(R.id.spinnerImportance)
-        etHours = findViewById(R.id.etHours)
+        spinnerTaskType = findViewById(R.id.spinnerTaskType)
+        btnStartDate = findViewById(R.id.btnStartDate)
+        btnDueDate = findViewById(R.id.btnDueDate)
         btnCalculate = findViewById(R.id.btnCalculate)
+        resultCard = findViewById(R.id.resultCard)
         tvResult = findViewById(R.id.tvResult)
+
+        dateFormat.isLenient = false
 
         val adapter = ArrayAdapter(
             this,
             android.R.layout.simple_spinner_item,
-            importanceOptions
+            taskTypes
         )
 
         adapter.setDropDownViewResource(
             android.R.layout.simple_spinner_dropdown_item
         )
 
-        spinnerImportance.adapter = adapter
+        spinnerTaskType.adapter = adapter
+
+        btnStartDate.setOnClickListener {
+            showDatePicker(true)
+        }
+
+        btnDueDate.setOnClickListener {
+            showDatePicker(false)
+        }
 
         btnCalculate.setOnClickListener {
-            calculatePriority()
+            generateTaskPlan()
         }
     }
 
-    private fun calculatePriority() {
+    private fun showDatePicker(isStartDate: Boolean) {
+
+        val today = Calendar.getInstance()
+        val selected = if (isStartDate) startDate else dueDate
+        val initial = selected ?: today
+
+        val picker = DatePickerDialog(
+            this,
+            { _, year, month, day ->
+
+                val date = Calendar.getInstance().apply {
+                    set(year, month, day, 0, 0, 0)
+                    set(Calendar.MILLISECOND, 0)
+                }
+
+                if (isStartDate) {
+                    startDate = date
+                    btnStartDate.text = dateFormat.format(date.time)
+                } else {
+                    dueDate = date
+                    btnDueDate.text = dateFormat.format(date.time)
+                }
+
+                resultCard.visibility = LinearLayout.GONE
+            },
+            initial.get(Calendar.YEAR),
+            initial.get(Calendar.MONTH),
+            initial.get(Calendar.DAY_OF_MONTH)
+        )
+
+        val minimumDate = Calendar.getInstance().apply {
+            set(Calendar.HOUR_OF_DAY, 0)
+            set(Calendar.MINUTE, 0)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
+
+        picker.datePicker.minDate = minimumDate.timeInMillis
+        picker.show()
+    }
+
+    private fun generateTaskPlan() {
 
         val taskName = etTaskName.text.toString().trim()
-        val deadline = etDeadline.text.toString().toIntOrNull()
-        val importance = spinnerImportance.selectedItemPosition
-        val hours = etHours.text.toString().toDoubleOrNull()
+        val taskTypeIndex = spinnerTaskType.selectedItemPosition
 
         if (taskName.isEmpty()) {
             etTaskName.error = "Please enter a task name"
@@ -69,87 +138,89 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        if (deadline == null || deadline < 0) {
-            etDeadline.error = "Enter a valid number of days (0 or more)"
-            etDeadline.requestFocus()
+        if (taskTypeIndex == 0) {
+            Toast.makeText(
+                this,
+                "Please select a task type",
+                Toast.LENGTH_SHORT
+            ).show()
             return
         }
 
-        if (importance == 0) {
-            showResult(
-                "Please select an importance level.",
-                "#D97706"
-            )
+        val start = startDate
+        val due = dueDate
+
+        if (start == null) {
+            Toast.makeText(
+                this,
+                "Please select a start date",
+                Toast.LENGTH_SHORT
+            ).show()
             return
         }
 
-        if (hours == null || !hours.isFinite() || hours <= 0) {
-            etHours.error = "Enter valid hours greater than 0"
-            etHours.requestFocus()
+        if (due == null) {
+            Toast.makeText(
+                this,
+                "Please select a due date",
+                Toast.LENGTH_SHORT
+            ).show()
             return
         }
 
-        val priority: String
-        val explanation: String
-        val color: String
+        if (due.before(start)) {
+            Toast.makeText(
+                this,
+                "Due date cannot be before start date",
+                Toast.LENGTH_LONG
+            ).show()
+            return
+        }
 
-        when {
-            deadline <= 2 -> {
-                priority = "HIGH PRIORITY"
-                explanation = "The deadline is very close."
-                color = "#DC2626"
-            }
+        val hours = estimatedHours[taskTypeIndex]
 
-            importance >= 4 && deadline <= 5 -> {
-                priority = "HIGH PRIORITY"
-                explanation =
-                    "This is an important task with an approaching deadline."
-                color = "#DC2626"
-            }
+        // Inclusive calendar days in the planning period.
+        val daysAvailable = TimeUnit.MILLISECONDS.toDays(
+            due.timeInMillis - start.timeInMillis
+        ).toInt() + 1
 
-            deadline <= 7 -> {
-                priority = "MEDIUM PRIORITY"
-                explanation = "The deadline is within one week."
-                color = "#D97706"
-            }
+        val dailyHours = hours.toDouble() / daysAvailable
 
-            importance >= 3 -> {
-                priority = "MEDIUM PRIORITY"
-                explanation = "The task has moderate or high importance."
-                color = "#D97706"
-            }
+        val recommendation = when {
+            daysAvailable <= 2 ->
+                "Start immediately. Your deadline is very close."
 
-            hours >= 8 -> {
-                priority = "MEDIUM PRIORITY"
-                explanation = "The task requires substantial working time."
-                color = "#D97706"
-            }
+            dailyHours > 3.0 ->
+                "Heavy workload. Divide the task into smaller sessions."
 
-            else -> {
-                priority = "LOW PRIORITY"
-                explanation =
-                    "The task is less urgent under the current rules."
-                color = "#15803D"
-            }
+            daysAvailable <= 5 ->
+                "Start early and follow a consistent study schedule."
+
+            else ->
+                "You have time to plan. Avoid leaving it until the last day."
         }
 
         val result = """
-            $priority
-
             Task: $taskName
-            Deadline: $deadline day(s)
-            Importance: ${importanceOptions[importance]}
-            Estimated Hours: $hours hour(s)
 
-            Reason: $explanation
+            Type: ${taskTypes[taskTypeIndex]}
+
+            Start: ${dateFormat.format(start.time)}
+
+            Due: ${dateFormat.format(due.time)}
+
+            Estimated Workload: $hours hours
+
+            Available Days: $daysAvailable
+
+            Suggested Daily Study:
+            ${String.format(Locale.ENGLISH, "%.1f", dailyHours)} hours/day
+
+            Recommendation:
+            $recommendation
         """.trimIndent()
 
-        showResult(result, color)
-    }
-
-    private fun showResult(message: String, color: String) {
-        tvResult.text = message
-        tvResult.setTextColor(Color.parseColor(color))
-        tvResult.visibility = View.VISIBLE
+        tvResult.text = result
+        resultCard.visibility = LinearLayout.VISIBLE
     }
 }

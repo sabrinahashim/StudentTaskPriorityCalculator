@@ -4,121 +4,182 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:fillViewport="true"
-    android:background="#F5F7FB">
+    android:background="#FFF9F0">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="24dp">
+        android:padding="22dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="StudyTask"
+            android:textColor="#D88A2E"
+            android:textSize="22sp"
+            android:textStyle="bold"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:text="Plan your next move!"
+            android:textColor="#43352B"
+            android:textSize="27sp"
+            android:textStyle="bold"/>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="24dp"
+            android:text="Organize your tasks and make every study day count."
+            android:textColor="#806C5B"
+            android:textSize="14sp"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_study_card"
+            android:elevation="3dp"
+            android:orientation="vertical"
+            android:padding="18dp">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="ADD NEW TASK"
+                android:textColor="#C77D28"
+                android:textSize="13sp"
+                android:textStyle="bold"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="Task Name"
+                android:textColor="#43352B"
+                android:textStyle="bold"/>
+
+            <EditText
+                android:id="@+id/etTaskName"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="e.g. ICT602 Assignment"
+                android:inputType="textCapSentences"
+                android:singleLine="true"
+                android:layout_marginBottom="16dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Task Type"
+                android:textColor="#43352B"
+                android:textStyle="bold"/>
+
+            <Spinner
+                android:id="@+id/spinnerTaskType"
+                android:layout_width="match_parent"
+                android:layout_height="52dp"
+                android:layout_marginBottom="16dp"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Start Date"
+                android:textColor="#43352B"
+                android:textStyle="bold"/>
+
+            <Button
+                android:id="@+id/btnStartDate"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="16dp"
+                android:backgroundTint="#FFF0D4"
+                android:text="Select Start Date"
+                android:textAllCaps="false"
+                android:textColor="#624A32"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="Due Date"
+                android:textColor="#43352B"
+                android:textStyle="bold"/>
+
+            <Button
+                android:id="@+id/btnDueDate"
+                android:layout_width="match_parent"
+                android:layout_height="50dp"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="20dp"
+                android:backgroundTint="#FFF0D4"
+                android:text="Select Due Date"
+                android:textAllCaps="false"
+                android:textColor="#624A32"/>
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="StudyTask will estimate the required hours based on your selected task type."
+                android:textColor="#806C5B"
+                android:textSize="12sp"
+                android:layout_marginBottom="20dp"/>
+
+            <Button
+                android:id="@+id/btnCalculate"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:backgroundTint="#E9A345"
+                android:text="Generate Task Plan"
+                android:textAllCaps="false"
+                android:textColor="#43352B"
+                android:textStyle="bold"/>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/resultCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:background="@drawable/bg_study_card"
+            android:elevation="3dp"
+            android:orientation="vertical"
+            android:padding="18dp"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="YOUR TASK PLAN"
+                android:textColor="#C77D28"
+                android:textSize="13sp"
+                android:textStyle="bold"/>
+
+            <TextView
+                android:id="@+id/tvResult"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:textColor="#43352B"
+                android:textSize="16sp"
+                android:lineSpacingExtra="5dp"/>
+
+        </LinearLayout>
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="24dp"
-            android:text="Task Priority Calculator"
-            android:textSize="26sp"
-            android:textStyle="bold"
-            android:textColor="#18243A"/>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="28dp"
-            android:text="Plan smarter. Prioritize your academic tasks."
-            android:textSize="14sp"
-            android:textColor="#64748B"/>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Task Name"
-            android:textStyle="bold"
-            android:textColor="#18243A"/>
-
-        <EditText
-            android:id="@+id/etTaskName"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="e.g. ICT602 Assignment"
-            android:inputType="textCapSentences"
-            android:singleLine="true"
-            android:layout_marginBottom="18dp"/>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Days Until Deadline"
-            android:textStyle="bold"
-            android:textColor="#18243A"/>
-
-        <EditText
-            android:id="@+id/etDeadline"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="Enter number of days"
-            android:inputType="number"
-            android:layout_marginBottom="18dp"/>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Importance Level"
-            android:textStyle="bold"
-            android:textColor="#18243A"/>
-
-        <Spinner
-            android:id="@+id/spinnerImportance"
-            android:layout_width="match_parent"
-            android:layout_height="52dp"
-            android:layout_marginTop="8dp"
-            android:layout_marginBottom="8dp"
-            android:backgroundTint="#304FFE"/>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Choose based on the task's academic impact."
-            android:textSize="12sp"
-            android:textColor="#64748B"
-            android:layout_marginBottom="22dp"/>
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Estimated Hours Required"
-            android:textStyle="bold"
-            android:textColor="#18243A"/>
-
-        <EditText
-            android:id="@+id/etHours"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:hint="e.g. 4"
-            android:inputType="numberDecimal"
-            android:layout_marginBottom="28dp"/>
-
-        <Button
-            android:id="@+id/btnCalculate"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:text="Calculate Priority"
-            android:textAllCaps="false"
-            android:textColor="#FFFFFF"
-            android:backgroundTint="#304FFE"/>
-
-        <TextView
-            android:id="@+id/tvResult"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Your priority result will appear here."
-            android:textSize="17sp"
-            android:textColor="#18243A"
+            android:layout_marginBottom="24dp"
             android:gravity="center"
-            android:padding="24dp"
-            android:layout_marginTop="24dp"
-            android:layout_marginBottom="24dp"/>
+            android:text="StudyTask · Your cheerful study companion"
+            android:textColor="#A38D7C"
+            android:textSize="12sp"/>
 
     </LinearLayout>
 </ScrollView>
